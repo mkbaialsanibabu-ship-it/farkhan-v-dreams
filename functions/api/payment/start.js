@@ -6,7 +6,8 @@ const reply = (status, body) => new Response(JSON.stringify(body), { status, hea
 const PLANS = {
   monthly: { amount: 1000, label: "Premium na wata ɗaya" },
   yearly: { amount: 5000, label: "Premium na shekara ɗaya" },
-  lifetime: { amount: 10000, label: "Premium na dindindin" }
+  lifetime: { amount: 10000, label: "Premium na dindindin" },
+  lifetime_legacy: { amount: 3000, label: "Lifetime Launch — mutane 100 na farko" }
 };
 
 export async function onRequestPost({ request, env }) {
