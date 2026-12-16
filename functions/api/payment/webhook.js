@@ -6,6 +6,7 @@ const serviceHeaders = env => ({
 const response = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
 });
+const PLAN_AMOUNTS = { monthly: 1000, yearly: 5000, lifetime: 10000, lifetime_legacy: 3000 };
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -27,12 +28,13 @@ export async function onRequestPost({ request, env }) {
 
     const headers = serviceHeaders(env);
     const paymentRes = await fetch(
-      SUPABASE_URL + "/rest/v1/premium_payments?select=tx_ref,amount,currency,status&tx_ref=eq." + encodeURIComponent(txRef),
+      SUPABASE_URL + "/rest/v1/premium_payments?select=tx_ref,plan,amount,currency,status&tx_ref=eq." + encodeURIComponent(txRef),
       { headers }
     );
     const rows = await paymentRes.json();
     const payment = Array.isArray(rows) ? rows[0] : null;
-    if (!payment || Number(payment.amount) !== 3000 || payment.currency !== "NGN") {
+    const expectedAmount = payment ? PLAN_AMOUNTS[payment.plan] : null;
+    if (!payment || !expectedAmount || Number(payment.amount) !== expectedAmount || payment.currency !== "NGN") {
       return response(200, { received: true, ignored: true });
     }
 
@@ -43,7 +45,7 @@ export async function onRequestPost({ request, env }) {
     const verified = await verifyRes.json();
     const tx = verified?.data;
     if (!verifyRes.ok || verified?.status !== "success" || tx?.status !== "successful" ||
-        tx?.tx_ref !== txRef || tx?.currency !== "NGN" || Number(tx?.amount) < 3000) {
+        tx?.tx_ref !== txRef || tx?.currency !== "NGN" || Number(tx?.amount) < expectedAmount) {
       return response(200, { received: true, verified: false });
     }
 
