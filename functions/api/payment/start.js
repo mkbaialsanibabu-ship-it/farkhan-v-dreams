@@ -3,6 +3,11 @@ const SUPABASE_URL = "https://zlrtabjwnjjimzsqiazh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_uImK9Oa7-U71E3rLpzppSA_8uejUOwK";
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers });
+const PLANS = {
+  monthly: { amount: 1000, label: "Premium na wata ɗaya" },
+  yearly: { amount: 5000, label: "Premium na shekara ɗaya" },
+  lifetime: { amount: 10000, label: "Premium na dindindin" }
+};
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -19,6 +24,11 @@ export async function onRequestPost({ request, env }) {
     const user = await authRes.json();
     if (!user?.id || !user?.email) return reply(401, { error: "Ba a gane account ɗinka ba." });
 
+    const body = await request.json().catch(() => ({}));
+    const plan = typeof body.plan === "string" ? body.plan : "";
+    const selected = PLANS[plan];
+    if (!selected) return reply(400, { error: "Zaɓi tsarin Premium da ya dace." });
+
     const txRef = "FARKHANV-" + user.id.slice(0, 8) + "-" + crypto.randomUUID();
     const serviceHeaders = {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -27,7 +37,7 @@ export async function onRequestPost({ request, env }) {
     const insertRes = await fetch(SUPABASE_URL + "/rest/v1/premium_payments", {
       method: "POST",
       headers: { ...serviceHeaders, Prefer: "return=representation" },
-      body: JSON.stringify({ user_id: user.id, tx_ref: txRef, amount: 3000, currency: "NGN", status: "pending" })
+      body: JSON.stringify({ user_id: user.id, tx_ref: txRef, plan, amount: selected.amount, currency: "NGN", status: "pending" })
     });
     if (!insertRes.ok) return reply(502, { error: "Ba a iya shirya odar biyan kuɗi ba." });
 
@@ -36,12 +46,12 @@ export async function onRequestPost({ request, env }) {
       headers: { Authorization: "Bearer " + env.FLW_SECRET_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         tx_ref: txRef,
-        amount: 3000,
+        amount: selected.amount,
         currency: "NGN",
         redirect_url: new URL("/payment-return.html", request.url).toString(),
         customer: { email: user.email, name: user.user_metadata?.full_name || user.user_metadata?.name || user.email },
-        customizations: { title: "FARKHAN-V PREMIUM", description: "Premium na dindindin — biya sau ɗaya" },
-        meta: { user_id: user.id, plan: "premium_lifetime" }
+        customizations: { title: "FARKHAN-V PREMIUM", description: selected.label },
+        meta: { user_id: user.id, plan }
       })
     });
     const checkout = await checkoutRes.json();
