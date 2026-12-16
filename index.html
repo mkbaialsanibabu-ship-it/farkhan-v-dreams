@@ -441,8 +441,10 @@ function updatePremiumPrice(){
 }
 $('premiumPlan')?.addEventListener('change',updatePremiumPrice);
 async function loadPremiumStatus(user){
- const status=$('premiumStatus'),content=$('premiumContent'),button=$('buyPremiumBtn');
- if(!user){status.textContent='Ka fara shiga account da Google domin biyan kuɗi da buɗe Premium.';content.hidden=true;button.disabled=false;updatePremiumPrice();return;}
+ const status=$('premiumStatus'),content=$('premiumContent'),button=$('buyPremiumBtn'),paybox=document.querySelector('.premium-paybox');
+ if(!user){if(paybox)paybox.hidden=false;status.textContent='Ka fara shiga account da Google domin biyan kuɗi da buɗe Premium.';content.hidden=true;button.disabled=false;updatePremiumPrice();return;}
+ if(user.app_metadata?.role==='admin'){if(paybox)paybox.hidden=true;status.textContent='Admin yana da cikakken Premium kyauta. Ba sai an biya kuɗi ba.';content.hidden=false;button.disabled=true;button.textContent='Admin — Premium kyauta';return;}
+ if(paybox)paybox.hidden=false;
  const {data,error}=await client.from('profiles').select('premium_until').eq('id',user.id).maybeSingle();
  if(error){status.textContent='Ba a iya duba Premium yanzu. Ka sake loda shafin.';content.hidden=true;return;}
  const until=data?.premium_until?new Date(data.premium_until):null;
