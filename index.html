@@ -73,16 +73,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <div class="grid" style="margin:14px 0">
 <div class="stat-tile"><b>₦1,000</b><span>Wata ɗaya</span></div>
 <div class="stat-tile"><b>₦5,000</b><span>Shekara ɗaya</span></div>
-<div class="stat-tile"><b>₦10,000</b><span>Lifetime · Dindindin</span></div>
+<div class="stat-tile" style="border-color:#e9c477"><b>₦3,000</b><span>Lifetime Launch · Mutane 100 na farko</span></div>
+<div class="stat-tile"><b>₦10,000</b><span>Lifetime · Bayan tayin</span></div>
 </div>
 <label for="premiumPlan" style="display:block;color:#f0cb79;font-weight:800;margin:12px 0 6px">Tsarin biyan kuɗi</label>
 <select id="premiumPlan" style="width:100%;padding:13px;border-radius:10px;border:1px solid #43516a;background:#151e2d;color:white;font-size:15px">
+<option value="lifetime_legacy" selected>Lifetime Launch — ₦3,000 (Mutane 100 na farko)</option>
 <option value="monthly">Wata ɗaya — ₦1,000</option>
-<option value="yearly" selected>Shekara ɗaya — ₦5,000 (Mafi araha)</option>
-<option value="lifetime">Dindindin — ₦10,000 (Biya sau ɗaya)</option>
+<option value="yearly">Shekara ɗaya — ₦5,000</option>
+<option value="lifetime">Lifetime — ₦10,000 (Biya sau ɗaya)</option>
 </select>
 <p id="premiumStatus" aria-live="polite">Shiga da Google domin duba matsayin Premium ɗinka.</p>
-<button type="button" id="buyPremiumBtn" style="background:#d5a94f;color:#111;border:0;border-radius:10px;padding:13px 18px;font-weight:900;width:100%">Ci gaba da biyan ₦5,000</button>
+<button type="button" id="buyPremiumBtn" style="background:#d5a94f;color:#111;border:0;border-radius:10px;padding:13px 18px;font-weight:900;width:100%">Ci gaba da biyan ₦3,000</button>
 <p style="font-size:12px;color:#b9c1cf">Biyan kuɗi ta Flutterwave mai tsaro. Ba za a buɗe Premium ba sai an tabbatar da biyan kuɗi a server. Tallafin Zakka da sauran hanyoyin neman taimako kyauta ne daga hukumomin da aka lissafa; FARKHAN-V ba ya karɓar kuɗin neman tallafi.</p>
 </div>
 <div id="premiumContent" hidden>
@@ -431,7 +433,7 @@ async function loadAdminDashboard(){
  }
  status.textContent='An sabunta bayanan Admin.';
 }
-const PREMIUM_PRICES={monthly:1000,yearly:5000,lifetime:10000};
+const PREMIUM_PRICES={monthly:1000,yearly:5000,lifetime:10000,lifetime_legacy:3000};
 function updatePremiumPrice(){
  const plan=$('premiumPlan')?.value||'yearly',amount=PREMIUM_PRICES[plan]||5000;
  const button=$('buyPremiumBtn');
