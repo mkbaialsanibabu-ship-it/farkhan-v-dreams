@@ -34,12 +34,23 @@ export async function onRequestPost({ request, env }) {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       "Content-Type": "application/json"
     };
-    const insertRes = await fetch(SUPABASE_URL + "/rest/v1/premium_payments", {
-      method: "POST",
-      headers: { ...serviceHeaders, Prefer: "return=representation" },
-      body: JSON.stringify({ user_id: user.id, tx_ref: txRef, plan, amount: selected.amount, currency: "NGN", status: "pending" })
-    });
-    if (!insertRes.ok) return reply(502, { error: "Ba a iya shirya odar biyan kuɗi ba." });
+    if (plan === "lifetime_legacy") {
+      const reserveRes = await fetch(SUPABASE_URL + "/rest/v1/rpc/reserve_farkhanv_lifetime_launch_slot", {
+        method: "POST",
+        headers: { ...serviceHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_user_id: user.id, p_tx_ref: txRef })
+      });
+      const reserved = reserveRes.ok ? await reserveRes.json() : null;
+      if (!reserveRes.ok) return reply(502, { error: "Ba a iya tabbatar da gurbin tayin ba. Ka sake gwadawa." });
+      if (reserved !== true) return reply(409, { error: "An kammala guraben Lifetime Launch 100. Zaɓi Lifetime na ₦10,000 ko wani tsarin." });
+    } else {
+      const insertRes = await fetch(SUPABASE_URL + "/rest/v1/premium_payments", {
+        method: "POST",
+        headers: { ...serviceHeaders, Prefer: "return=representation" },
+        body: JSON.stringify({ user_id: user.id, tx_ref: txRef, plan, amount: selected.amount, currency: "NGN", status: "pending" })
+      });
+      if (!insertRes.ok) return reply(502, { error: "Ba a iya shirya odar biyan kuɗi ba." });
+    }
 
     const checkoutRes = await fetch("https://api.flutterwave.com/v3/payments", {
       method: "POST",
