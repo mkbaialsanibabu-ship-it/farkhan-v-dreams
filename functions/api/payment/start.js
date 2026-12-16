@@ -21,7 +21,6 @@ export async function onRequestPost({ request, env }) {
     const txRef = "FARKHANV-" + user.id.slice(0, 8) + "-" + crypto.randomUUID();
     const serviceHeaders = {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
       "Content-Type": "application/json"
     };
     const insertRes = await fetch(SUPABASE_URL + "/rest/v1/premium_payments", {
@@ -40,8 +39,8 @@ export async function onRequestPost({ request, env }) {
         currency: "NGN",
         redirect_url: new URL("/payment-return.html", request.url).toString(),
         customer: { email: user.email, name: user.user_metadata?.full_name || user.user_metadata?.name || user.email },
-        customizations: { title: "FARKHAN-V PREMIUM", description: "Premium na kwanaki 30" },
-        meta: { user_id: user.id, plan: "premium_30_days" }
+        customizations: { title: "FARKHAN-V PREMIUM", description: "Premium na dindindin — biya sau ɗaya" },
+        meta: { user_id: user.id, plan: "premium_lifetime" }
       })
     });
     const checkout = await checkoutRes.json();
