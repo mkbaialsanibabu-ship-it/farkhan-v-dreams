@@ -15,7 +15,7 @@
 <p>Wannan sashe yana tattara hanyoyin neman tallafi da bayanan hukumomi. Ka tuntubi hukuma kai tsaye domin tabbatar da cancanta, lokacin buɗe neman tallafi da sharudda.</p>
 <div class="dream-entry" style="border:1px solid #d5a94f;background:linear-gradient(145deg,#2a2418,#192538)">
 <h3 style="color:#f0cb79;margin-top:0">👑 Buɗe FARKHAN-V Premium</h3>
-<p style="font-size:28px;font-weight:900;color:#f0cb79;margin:8px 0">₦3,000 <span style="font-size:14px;color:#c5ccd7;font-weight:500">/ kwanaki 30</span></p>
+<p style="font-size:28px;font-weight:900;color:#f0cb79;margin:8px 0">₦3,000 <span style="font-size:14px;color:#c5ccd7;font-weight:500">/ biya sau ɗaya · Premium na dindindin</span></p>
 <p id="premiumStatus" aria-live="polite">Shiga da Google domin duba matsayin Premium ɗinka.</p>
 <button type="button" id="buyPremiumBtn" style="background:#d5a94f;color:#111;border:0;border-radius:10px;padding:13px 18px;font-weight:900;width:100%">Biɗi Premium — ₦3,000</button>
 <p style="font-size:12px;color:#b9c1cf">Za a biya ta shafin Flutterwave mai tsaro. Ba za mu buɗe Premium ba sai an tabbatar da biyan kuɗi a server.</p>
@@ -87,10 +87,10 @@ async function loadPremiumStatus(user){
  if(error){status.textContent='Ba a iya duba Premium yanzu. Ka sake loda shafin.';content.hidden=true;return;}
  const until=data?.premium_until?new Date(data.premium_until):null;
  if(until&&until.getTime()>Date.now()){
-  status.textContent='An kunna Premium ɗinka har zuwa '+until.toLocaleDateString('ha-NG')+'.';
+  status.textContent=until.getUTCFullYear()>=9000?'An kunna Premium ɗinka na dindindin. Ba za ka sake biyan kuɗi ba.':'An kunna Premium ɗinka har zuwa '+until.toLocaleDateString('ha-NG')+'.';
   content.hidden=false;button.disabled=true;button.textContent='Premium ɗinka yana aiki';
  }else{
-  status.textContent=until?'Lokacin Premium ɗinka ya ƙare. Za ka iya sabunta shi.':'Ba ka da Premium a yanzu.';
+  status.textContent=until?'Ba ka da Premium mai aiki a yanzu.':'Ba ka da Premium a yanzu.';
   content.hidden=true;button.disabled=false;button.textContent='Biɗi Premium — ₦3,000';
  }
 }
