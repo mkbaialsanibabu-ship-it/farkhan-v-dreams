@@ -16,6 +16,9 @@ export async function onRequestPost({ request, env }) {
     });
     if (!authRes.ok) return reply(401, { error: "Shigarka ta ƙare. Ka sake shiga." });
     const user = await authRes.json();
+    if (user?.app_metadata?.role === "admin") {
+      return reply(200, { ok: true, premium_until: "9999-12-31T23:59:59.000Z", admin_free: true });
+    }
     const body = await request.json();
     const txRef = typeof body.tx_ref === "string" ? body.tx_ref : "";
     const transactionId = String(body.transaction_id || "");
