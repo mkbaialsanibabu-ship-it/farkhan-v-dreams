@@ -1,3 +1,4 @@
+// Deployment refresh: ensure Cloudflare Pages picks up the latest server-side secrets.
 const SUPABASE_URL = "https://zlrtabjwnjjimzsqiazh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_uImK9Oa7-U71E3rLpzppSA_8uejUOwK";
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
