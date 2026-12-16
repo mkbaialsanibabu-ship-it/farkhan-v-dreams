@@ -2,6 +2,7 @@ const SUPABASE_URL = "https://zlrtabjwnjjimzsqiazh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_uImK9Oa7-U71E3rLpzppSA_8uejUOwK";
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers });
+const PLAN_AMOUNTS = { monthly: 1000, yearly: 5000, lifetime: 10000, lifetime_legacy: 3000 };
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -22,17 +23,16 @@ export async function onRequestPost({ request, env }) {
       return reply(400, { error: "Bayanan transaction ba su cika ba." });
     }
 
-    const serviceHeaders = {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      };
+    const serviceHeaders = { apikey: env.SUPABASE_SERVICE_ROLE_KEY };
     const paymentRes = await fetch(
-      SUPABASE_URL + "/rest/v1/premium_payments?select=tx_ref,user_id,amount,currency,status&tx_ref=eq." +
+      SUPABASE_URL + "/rest/v1/premium_payments?select=tx_ref,user_id,plan,amount,currency,status&tx_ref=eq." +
       encodeURIComponent(txRef) + "&user_id=eq." + encodeURIComponent(user.id),
       { headers: serviceHeaders }
     );
     const rows = await paymentRes.json();
     const payment = Array.isArray(rows) ? rows[0] : null;
-    if (!payment || Number(payment.amount) !== 3000 || payment.currency !== "NGN") {
+    const expectedAmount = payment ? PLAN_AMOUNTS[payment.plan] : null;
+    if (!payment || !expectedAmount || Number(payment.amount) !== expectedAmount || payment.currency !== "NGN") {
       return reply(404, { error: "Ba a sami wannan odar biyan kuɗin a account ɗinka ba." });
     }
 
@@ -43,8 +43,8 @@ export async function onRequestPost({ request, env }) {
     const verified = await verifyRes.json();
     const tx = verified?.data;
     if (!verifyRes.ok || verified?.status !== "success" || tx?.status !== "successful" ||
-        tx?.tx_ref !== txRef || tx?.currency !== "NGN" || Number(tx?.amount) < 3000) {
-      return reply(402, { error: "Ba a tabbatar da biyan ₦3,000 ba tukuna. Kada ka sake biya; ka jira ka sake duba." });
+        tx?.tx_ref !== txRef || tx?.currency !== "NGN" || Number(tx?.amount) < expectedAmount) {
+      return reply(402, { error: "Ba a tabbatar da cikakken kuɗin tsarin da ka zaɓa ba tukuna. Kada ka sake biya; ka jira ka sake duba." });
     }
 
     const activationRes = await fetch(SUPABASE_URL + "/rest/v1/rpc/activate_premium_from_payment", {
