@@ -24,8 +24,7 @@ export async function onRequestPost({ request, env }) {
 
     const serviceHeaders = {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
-    };
+      };
     const paymentRes = await fetch(
       SUPABASE_URL + "/rest/v1/premium_payments?select=tx_ref,user_id,amount,currency,status&tx_ref=eq." +
       encodeURIComponent(txRef) + "&user_id=eq." + encodeURIComponent(user.id),
