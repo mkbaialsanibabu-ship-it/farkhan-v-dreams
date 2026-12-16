@@ -4,8 +4,8 @@ export async function onRequestPost({ request, env }) {
   try {
     const auth = request.headers.get("Authorization") || "";
     if (!auth.startsWith("Bearer ")) return json(401, { error: "Ka fara shiga account da Google." });
-    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.GROQ_API_KEY) return json(503, { error: "Ba a gama saita sabis ɗin AI ba tukuna." });
-    const userCheck = await fetch(env.SUPABASE_URL + "/auth/v1/user", { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: auth } });
+    if (!env.GROQ_API_KEY) return json(503, { error: "Ba a gama saita sabis ɗin AI ba tukuna." });
+    const userCheck = await fetch("https://zlrtabjwnjjimzsqiazh.supabase.co/auth/v1/user", { headers: { apikey: "sb_publishable_uImK9Oa7-U71E3rLpzppSA_8uejUOwK", Authorization: auth } });
     if (!userCheck.ok) return json(401, { error: "Shigarka ta ƙare. Ka sake shiga." });
     const body = await request.json();
     const dream = typeof body.dream === "string" ? body.dream.trim() : "";
