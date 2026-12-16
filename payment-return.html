@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ha"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101522"><title>Biyan kuɗi - FARKHAN-V</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c111b;color:#f7f4ed;font-family:system-ui,sans-serif;padding:20px}.box{max-width:520px;width:100%;background:#192538;border:1px solid #45536a;border-radius:18px;padding:26px;text-align:center}h1{color:#e7bd65}p{line-height:1.7;color:#c5ccd7}a{color:#e7bd65}</style></head>
+<body><main class="box"><h1>FARKHAN-V PREMIUM</h1><p id="status">Ana tabbatar da biyan kuɗinka...</p><p><a href="/">Koma FARKHAN-V</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(async()=>{const status=document.getElementById('status');const params=new URLSearchParams(location.search);const txRef=params.get('tx_ref');const transactionId=params.get('transaction_id');const paymentStatus=params.get('status');
+if(paymentStatus!=='successful'||!txRef||!transactionId){status.textContent='Ba a kammala biyan kuɗin ba. Idan an cire kuɗi, ka tuntuɓi taimako tare da transaction reference.';return;}
+const client=window.supabase.createClient('https://zlrtabjwnjjimzsqiazh.supabase.co','sb_publishable_uImK9Oa7-U71E3rLpzppSA_8uejUOwK');
+const {data:{session}}=await client.auth.getSession();if(!session){status.textContent='Ka koma shafin FARKHAN-V ka shiga da Google, sannan ka sake duba biyan kuɗinka.';return;}
+const response=await fetch('/api/payment/verify',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({tx_ref:txRef,transaction_id:transactionId})});
+const result=await response.json();if(response.ok&&result.ok){status.textContent='Alhamdulillah! An tabbatar da biyan kuɗinka. Premium ɗinka ya buɗe har zuwa '+new Date(result.premium_until).toLocaleDateString('ha-NG')+'. Ka koma shafin FARKHAN-V.';}else{status.textContent=result.error||'Ba a iya tabbatar da kuɗin ba tukuna. Kada ka sake biya; ka sake gwadawa daga baya.';}
+})();
+</script></body></html>
