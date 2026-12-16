@@ -425,7 +425,7 @@ function searchDreams(){
   const hay=normalize(c.innerText+' '+c.dataset.key);
   const textMatch=!q||q.split(' ').every(word=>hay.includes(word));
   const categoryMatch=activeCategory==='all'||c.dataset.category===activeCategory||categoryRules[activeCategory]?.test(hay);
-  const match=textMatch&&categoryMatch;c.hidden=!match;if(match)n++;
+  const match=textMatch&&categoryMatch;c.hidden=!match;c.style.display=match?'':'none';if(match)n++;
  });
  ct.textContent=(q||activeCategory!=='all')?'AN SAMU '+n+' / '+total+' MAFARKAI':'MAFARKAI '+total;
  e.style.display=n?'none':'block';
