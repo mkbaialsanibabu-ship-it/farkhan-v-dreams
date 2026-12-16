@@ -69,11 +69,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 </div>
 <p>Wannan sashe yana tattara hanyoyin neman tallafi da bayanan hukumomi. Ka tuntubi hukuma kai tsaye domin tabbatar da cancanta, lokacin buɗe neman tallafi da sharudda.</p>
 <div class="dream-entry" style="border:1px solid #d5a94f;background:linear-gradient(145deg,#2a2418,#192538)">
-<h3 style="color:#f0cb79;margin-top:0">👑 Buɗe FARKHAN-V Premium</h3>
-<p style="font-size:28px;font-weight:900;color:#f0cb79;margin:8px 0">₦3,000 <span style="font-size:14px;color:#c5ccd7;font-weight:500">/ biya sau ɗaya · Premium na dindindin</span></p>
+<h3 style="color:#f0cb79;margin-top:0">👑 Zaɓi tsarin FARKHAN-V Premium</h3>
+<div class="grid" style="margin:14px 0">
+<div class="stat-tile"><b>₦1,000</b><span>Wata ɗaya</span></div>
+<div class="stat-tile"><b>₦5,000</b><span>Shekara ɗaya</span></div>
+<div class="stat-tile"><b>₦10,000</b><span>Lifetime · Dindindin</span></div>
+</div>
+<label for="premiumPlan" style="display:block;color:#f0cb79;font-weight:800;margin:12px 0 6px">Tsarin biyan kuɗi</label>
+<select id="premiumPlan" style="width:100%;padding:13px;border-radius:10px;border:1px solid #43516a;background:#151e2d;color:white;font-size:15px">
+<option value="monthly">Wata ɗaya — ₦1,000</option>
+<option value="yearly" selected>Shekara ɗaya — ₦5,000 (Mafi araha)</option>
+<option value="lifetime">Dindindin — ₦10,000 (Biya sau ɗaya)</option>
+</select>
 <p id="premiumStatus" aria-live="polite">Shiga da Google domin duba matsayin Premium ɗinka.</p>
-<button type="button" id="buyPremiumBtn" style="background:#d5a94f;color:#111;border:0;border-radius:10px;padding:13px 18px;font-weight:900;width:100%">Biɗi Premium — ₦3,000</button>
-<p style="font-size:12px;color:#b9c1cf">Za a biya ta shafin Flutterwave mai tsaro. Ba za mu buɗe Premium ba sai an tabbatar da biyan kuɗi a server.</p>
+<button type="button" id="buyPremiumBtn" style="background:#d5a94f;color:#111;border:0;border-radius:10px;padding:13px 18px;font-weight:900;width:100%">Ci gaba da biyan ₦5,000</button>
+<p style="font-size:12px;color:#b9c1cf">Biyan kuɗi ta Flutterwave mai tsaro. Ba za a buɗe Premium ba sai an tabbatar da biyan kuɗi a server. Tallafin Zakka da sauran hanyoyin neman taimako kyauta ne daga hukumomin da aka lissafa; FARKHAN-V ba ya karɓar kuɗin neman tallafi.</p>
 </div>
 <div id="premiumContent" hidden>
 <div class="dream-entry">
@@ -421,9 +431,16 @@ async function loadAdminDashboard(){
  }
  status.textContent='An sabunta bayanan Admin.';
 }
+const PREMIUM_PRICES={monthly:1000,yearly:5000,lifetime:10000};
+function updatePremiumPrice(){
+ const plan=$('premiumPlan')?.value||'yearly',amount=PREMIUM_PRICES[plan]||5000;
+ const button=$('buyPremiumBtn');
+ if(button&&!button.disabled)button.textContent='Ci gaba da biyan ₦'+amount.toLocaleString('en-NG');
+}
+$('premiumPlan')?.addEventListener('change',updatePremiumPrice);
 async function loadPremiumStatus(user){
  const status=$('premiumStatus'),content=$('premiumContent'),button=$('buyPremiumBtn');
- if(!user){status.textContent='Ka fara shiga account da Google domin biyan kuɗi da buɗe Premium.';content.hidden=true;button.disabled=false;button.textContent='Biɗi Premium — ₦3,000';return;}
+ if(!user){status.textContent='Ka fara shiga account da Google domin biyan kuɗi da buɗe Premium.';content.hidden=true;button.disabled=false;updatePremiumPrice();return;}
  const {data,error}=await client.from('profiles').select('premium_until').eq('id',user.id).maybeSingle();
  if(error){status.textContent='Ba a iya duba Premium yanzu. Ka sake loda shafin.';content.hidden=true;return;}
  const until=data?.premium_until?new Date(data.premium_until):null;
@@ -432,19 +449,20 @@ async function loadPremiumStatus(user){
   content.hidden=false;button.disabled=true;button.textContent='Premium ɗinka yana aiki';
  }else{
   status.textContent=until?'Ba ka da Premium mai aiki a yanzu.':'Ba ka da Premium a yanzu.';
-  content.hidden=true;button.disabled=false;button.textContent='Biɗi Premium — ₦3,000';
+  content.hidden=true;button.disabled=false;updatePremiumPrice();
  }
 }
 $('buyPremiumBtn').addEventListener('click',async()=>{
- const status=$('premiumStatus'),button=$('buyPremiumBtn');
+ const status=$('premiumStatus'),button=$('buyPremiumBtn'),plan=$('premiumPlan').value;
+ const amount=PREMIUM_PRICES[plan];
  const {data:{session}}=await client.auth.getSession();
  if(!session){status.textContent='Ka fara shiga account da Google kafin biyan kuɗi.';$('authPage').scrollIntoView({behavior:'smooth'});return;}
  button.disabled=true;button.textContent='Ana shirya biyan kuɗi...';status.textContent='Ana haɗawa da Flutterwave.';
  try{
-  const response=await fetch('/api/payment/start',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({})});
+  const response=await fetch('/api/payment/start',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({plan})});
   const data=await response.json();if(!response.ok||!data.checkout_url)throw new Error(data.error||'Ba a iya buɗe biyan kuɗi ba.');
   location.href=data.checkout_url;
- }catch(error){status.textContent=error.message||'An samu matsala. Ka sake gwadawa.';button.disabled=false;button.textContent='Sake gwadawa — ₦3,000';}
+ }catch(error){status.textContent=error.message||'An samu matsala. Ka sake gwadawa.';button.disabled=false;button.textContent='Sake gwadawa — ₦'+amount.toLocaleString('en-NG');}
 });
 async function showUser(user){if(!user){$('authPage').hidden=false;$('dashboard').hidden=true;forms.style.display='grid';$('adminMenuLink').hidden=true;await loadPremiumStatus(null);return;}$('authPage').hidden=true;$('dashboard').hidden=false;forms.style.display='none';profile.style.display='block';const isAdmin=user.app_metadata?.role==='admin';$('adminMenuLink').hidden=!isAdmin;$('accountEmail').textContent='Email: '+user.email+(isAdmin?' · ADMIN':'');$('accountEmail').style.color=isAdmin?'#e7bd65':'#b9c1cf';const {data}=await client.from('profiles').select('full_name,username').eq('id',user.id).maybeSingle();$('profileName').value=data?.full_name||user.user_metadata?.full_name||user.user_metadata?.name||'';$('profileUsername').value=data?.username||'';await loadDreams(user);await loadPremiumStatus(user);if(isAdmin)await loadAdminDashboard();}
 document.querySelectorAll('.menu-link').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.menu-link').forEach(item=>item.classList.toggle('active',item===button));document.querySelectorAll('.account-panel').forEach(panel=>{panel.hidden=panel.id!==button.dataset.panel;});}));
