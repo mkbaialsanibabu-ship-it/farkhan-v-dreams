@@ -24,6 +24,9 @@ export async function onRequestPost({ request, env }) {
     if (!authRes.ok) return reply(401, { error: "Shigarka ta ƙare. Ka sake shiga." });
     const user = await authRes.json();
     if (!user?.id || !user?.email) return reply(401, { error: "Ba a gane account ɗinka ba." });
+    if (user.app_metadata?.role === "admin") {
+      return reply(403, { error: "Admin na da Premium kyauta. Ba sai an biya kuɗi ba." });
+    }
 
     const body = await request.json().catch(() => ({}));
     const plan = typeof body.plan === "string" ? body.plan : "";
