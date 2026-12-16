@@ -1,0 +1,65 @@
+const SUPABASE_URL = "https://zlrtabjwnjjimzsqiazh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_uImK9Oa7-U71E3rLpzppSA_8uejUOwK";
+const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+const reply = (status, body) => new Response(JSON.stringify(body), { status, headers });
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (!env.FLW_SECRET_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
+      return reply(503, { error: "Ba a gama saita hanyar biyan kuɗi ba tukuna." });
+    }
+    const authorization = request.headers.get("Authorization") || "";
+    if (!authorization.startsWith("Bearer ")) return reply(401, { error: "Ka fara shiga account da Google." });
+
+    const authRes = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: authorization }
+    });
+    if (!authRes.ok) return reply(401, { error: "Shigarka ta ƙare. Ka sake shiga." });
+    const user = await authRes.json();
+    if (!user?.id || !user?.email) return reply(401, { error: "Ba a gane account ɗinka ba." });
+
+    const txRef = "FARKHANV-" + user.id.slice(0, 8) + "-" + crypto.randomUUID();
+    const serviceHeaders = {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "Content-Type": "application/json"
+    };
+    const insertRes = await fetch(SUPABASE_URL + "/rest/v1/premium_payments", {
+      method: "POST",
+      headers: { ...serviceHeaders, Prefer: "return=representation" },
+      body: JSON.stringify({ user_id: user.id, tx_ref: txRef, amount: 3000, currency: "NGN", status: "pending" })
+    });
+    if (!insertRes.ok) return reply(502, { error: "Ba a iya shirya odar biyan kuɗi ba." });
+
+    const checkoutRes = await fetch("https://api.flutterwave.com/v3/payments", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.FLW_SECRET_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tx_ref: txRef,
+        amount: 3000,
+        currency: "NGN",
+        redirect_url: new URL("/payment-return.html", request.url).toString(),
+        customer: { email: user.email, name: user.user_metadata?.full_name || user.user_metadata?.name || user.email },
+        customizations: { title: "FARKHAN-V PREMIUM", description: "Premium na kwanaki 30" },
+        meta: { user_id: user.id, plan: "premium_30_days" }
+      })
+    });
+    const checkout = await checkoutRes.json();
+    const link = checkout?.data?.link;
+    if (!checkoutRes.ok || checkout?.status !== "success" || !link) {
+      await fetch(SUPABASE_URL + "/rest/v1/premium_payments?tx_ref=eq." + encodeURIComponent(txRef), {
+        method: "PATCH", headers: { ...serviceHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "failed" })
+      });
+      return reply(502, { error: "Flutterwave bai iya buɗe shafin biyan kuɗi ba. Ka sake gwadawa." });
+    }
+
+    await fetch(SUPABASE_URL + "/rest/v1/premium_payments?tx_ref=eq." + encodeURIComponent(txRef), {
+      method: "PATCH", headers: { ...serviceHeaders, Prefer: "return=minimal" },
+      body: JSON.stringify({ checkout_url: link })
+    });
+    return reply(200, { checkout_url: link });
+  } catch {
+    return reply(500, { error: "An samu matsala. Ka sake gwadawa daga baya." });
+  }
+}
