@@ -528,4 +528,66 @@ $('refreshAdmin').addEventListener('click',loadAdminDashboard);
 $('logoutBtn').addEventListener('click',async()=>{const {error}=await client.auth.signOut();msg(error?error.message:'Ka fita daga account.');});
 client.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);});client.auth.getSession().then(({data})=>showUser(data.session?.user||null));
 })();
-</script></body></html>
+</script>
+<script>
+/* FARKHAN_FILTER_REPAIR_V2: isolated search and category controls */
+(function(){
+  function initFarkhanFilters(){
+    const search=document.getElementById('search');
+    const grid=document.getElementById('grid');
+    const categoryBox=document.getElementById('dreamCategories');
+    const count=document.getElementById('count');
+    const empty=document.getElementById('empty');
+    if(!search||!grid||!categoryBox||!count||!empty) return;
+    const cards=Array.from(grid.querySelectorAll('.card'));
+    let selected='all';
+    const clean=value=>String(value||'').toLocaleLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ')
+      .replace(/\s+/g,' ').trim();
+    const rules={
+      animals:/maciji|snake|zaki|lion|doki|horse|kare|dog|kyanwa|cat|tsuntsu|bird|kifi|fish|rakumi|camel|giwa|elephant|akuya|goat|tumaki|sheep|zomo|rabbit|biri|monkey|damisa|leopard|kaza|chicken|zakara|fox|wolf|bear|panda|koala|kangaroo|peacock|parrot|swan|owl|eagle|deer|rhinoceros|hippopotamus|crab|shark|snail|cockroach|mosquito|scorpion|lizard|crocodile|squirrel|hedgehog|bee|butterfly|spider/i,
+      nature:/ruwa|water|teku|ocean|kogi|river|dutse|mountain|itace|tree|fure|flower|gona|farm|ruwan sama|rain|wuta|fire|iska|wind|rana|sun|wata|moon|tauraro|star|girgije|cloud|daji|forest|duwatsu|snow|storm|lightning|rainbow|garden|ice/i,
+      family:/gida|house|home|jariri|baby|uwa|mother|uba|father|yaro|child|yara|children|miji|husband|mata|wife|iyali|family|mutum|person|aboki|friend|tsoho|grandmother|grandfather|bride|groom|aure|wedding/i,
+      travel:/tafiya|travel|journey|jirgi|airplane|mota|car|bas|bus|babur|motorcycle|keke|bicycle|jirgin|train|hanya|road|tashar|airport|ship|boat|bridge|backpack|suitcase/i,
+      faith:/sallah|prayer|alqur|quran|alwala|ablution|masallaci|mosque|sujada|azumi|fasting|hajji|hajj|umara|umrah|addu|dua|kaaba|tasbihi|tasbih|zikiri|muslim/i,
+      objects:/takalma|shoe|kyauta|gift|wasika|letter|kudi|money|zobe|ring|agogo|clock|waya|phone|makulli|key|littafi|book|kujera|chair|tebur|table|tufafi|clothes|umbrella|mirror|document|hat|cap|pen|paper|box|akwati|mic|microphone|headphones|trophy|medal|puzzle/i
+    };
+    function applyFilters(){
+      const query=clean(search.value);
+      const words=query?query.split(' ').filter(Boolean):[];
+      let visible=0;
+      cards.forEach(card=>{
+        const hay=clean((card.innerText||'')+' '+(card.getAttribute('data-key')||''));
+        const matchesText=words.every(word=>hay.includes(word));
+        const matchesCategory=selected==='all'||(rules[selected]&&rules[selected].test(hay));
+        const show=matchesText&&matchesCategory;
+        if(show){card.style.removeProperty('display');card.hidden=false;visible++;}
+        else{card.style.setProperty('display','none','important');card.hidden=true;}
+      });
+      count.textContent=(words.length||selected!=='all')
+        ?'AN SAMU '+visible+' / '+cards.length+' MAFARKAI'
+        :'MAFARKAI '+cards.length;
+      empty.hidden=visible!==0;
+      empty.style.display=visible?'none':'block';
+    }
+    categoryBox.addEventListener('click',function(event){
+      const button=event.target.closest('button[data-category]');
+      if(!button||!categoryBox.contains(button))return;
+      selected=button.dataset.category||'all';
+      categoryBox.querySelectorAll('button[data-category]').forEach(item=>{
+        item.classList.toggle('active',item===button);
+        item.setAttribute('aria-pressed',item===button?'true':'false');
+      });
+      applyFilters();
+    });
+    search.addEventListener('input',applyFilters);
+    search.addEventListener('search',applyFilters);
+    search.addEventListener('change',applyFilters);
+    applyFilters();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initFarkhanFilters,{once:true});
+  else initFarkhanFilters();
+})();
+</script>
+
+</body></html>
